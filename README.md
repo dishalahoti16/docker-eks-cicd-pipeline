@@ -1,5 +1,3 @@
-# nginx
-
 # Jenkins CI/CD Pipeline: Automated Nginx Deployment & Dockerfile Generation
 
 A hands-on DevOps practice project demonstrating automated CI/CD pipeline orchestration using **Jenkins**, **GitHub**, and **Docker**. 
