@@ -17,6 +17,25 @@ The declarative `Jenkinsfile` automates the workflow across four structured stag
 3. **Run Container:** Cleans up any conflicting existing container instances, deploys the Nginx container in detached mode (`-d`) with port mapping (`8080:80`), and verifies its running status.
 4. **Generate Dockerfile:** Dynamically constructs a `Dockerfile` inside the Jenkins workspace using environment variables (`writeFile`) and validates the generated artifact via console logs.
 
+   ```text
++-------------------+        1. Clone (main)        +--------------------------+
+|   GitHub Repo     | -----------------------------> |  AWS EC2 (Jenkins/Docker |
+| - ci-Jenkinsfile  |                                |   Host)                  |
+| - cd-Jenkinsfile  |                                | - Pull nginx:alpine      |
++-------------------+                                | - Generate Dockerfile    |
+                                                     | - Build custom image     |
+                                                     +------------+-------------+
+                                                                  |
+                                                                  | 2. Trigger CD job
+                                                                  v
++-------------------+        3. Apply manifests        +--------------------------+
+|  Amazon EKS       | <----------------------------- |  Jenkins CD Pipeline     |
+| - Deployment      |       (with kubeconfig-cred)   | - deployment.yaml        |
+|   (2 replicas)    |                                | - service.yaml           |
+| - LoadBalancer    |                                | - kubectl apply & verify |
+|   Service (80)    |                                +--------------------------+
++-------------------+
+
 ## 🚀 Prerequisites
 * Jenkins installed and running with the **Pipeline** and **Git** plugins enabled.
 * Docker installed on the Jenkins agent/host machine, with permissions configured for the `jenkins` user to execute Docker commands.
