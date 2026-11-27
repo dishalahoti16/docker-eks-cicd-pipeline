@@ -25,7 +25,7 @@ flowchart LR
     D -->|"4. kubectl apply<br/>kubeconfig-cred"| E["Amazon EKS Cluster<br/>2 Replicas + LoadBalancer"]
 ```
 
-#CI Pipeline (ci-Jenkinsfile)
+# CI Pipeline (ci-Jenkinsfile)
 Git Clone: Connects to the GitHub repository and checks out the main branch into the Jenkins workspace.
 
 Pull Docker Image: Fetches the official, lightweight nginx:alpine base image.
@@ -34,7 +34,7 @@ Build Custom Nginx Image: Dynamically writes a Dockerfile (writeFile) exposing p
 
 CD Trigger: Triggers the downstream CD Pipeline job once the CI stages finish.
 
-#CD Pipeline (cd-Jenkinsfile)
+# CD Pipeline (cd-Jenkinsfile)
 Generate Kubernetes Manifests: Creates deployment.yaml (nginx-deployment with 2 replicas on port 80) and service.yaml (nginx-service of type LoadBalancer exposing port 80).
 
 Authenticate to EKS: Uses Jenkins withCredentials with file credential ID kubeconfig-cred to inject KUBECONFIG securely at runtime.
