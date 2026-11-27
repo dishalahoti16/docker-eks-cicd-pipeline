@@ -17,6 +17,14 @@ The declarative `Jenkinsfile` automates the workflow across four structured stag
 3. **Run Container:** Cleans up any conflicting existing container instances, deploys the Nginx container in detached mode (`-d`) with port mapping (`8080:80`), and verifies its running status.
 4. **Generate Dockerfile:** Dynamically constructs a `Dockerfile` inside the Jenkins workspace using environment variables (`writeFile`) and validates the generated artifact via console logs.
 
+```mermaid
+flowchart LR
+    A["GitHub Repo<br/>(ci-Jenkinsfile, cd-Jenkinsfile)"] -->|1. Clone main| B["AWS EC2 Host<br/>(Jenkins + Docker)"]
+    B -->|2. Pull & Build| C["Custom Nginx Image<br/>(nginx:alpine)"]
+    C -->|3. Trigger CD| D["Jenkins CD Job<br/>(deployment.yaml, service.yaml)"]
+    D -->|4. kubectl apply<br/>(kubeconfig-cred)| E["Amazon EKS Cluster<br/>(2 Replicas + LoadBalancer)"]
+```
+
 ## 🚀 Prerequisites
 * Jenkins installed and running with the **Pipeline** and **Git** plugins enabled.
 * Docker installed on the Jenkins agent/host machine, with permissions configured for the `jenkins` user to execute Docker commands.
