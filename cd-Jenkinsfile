@@ -1,0 +1,58 @@
+pipeline {
+agent any
+
+stages {
+    stage('Deploy to EKS') {
+        steps {
+            script {
+                writeFile file: 'deployment.yaml', text: '''apiVersion: apps/v1
+kind: Deployment
+metadata:
+name: nginx-deployment
+labels:
+app: nginx-demo
+spec:
+replicas: 2
+selector:
+matchLabels:
+  app: nginx-demo
+template:
+metadata:
+  labels:
+    app: nginx-demo
+spec:
+  containers:
+    - name: nginx-container
+      image: nginx:alpine
+      ports:
+        - containerPort: 80
+'''
+
+                writeFile file: 'service.yaml', text: '''apiVersion: v1
+kind: Service
+metadata:
+name: nginx-service
+spec:
+type: LoadBalancer
+selector:
+app: nginx-demo
+ports:
+- protocol: TCP
+  port: 80
+  targetPort: 80
+'''
+
+                withCredentials([file(credentialsId: 'kubeconfig-cred', variable: 'KUBECONFIG')]) {
+                    sh '''
+                        kubectl cluster-info
+                        kubectl apply -f deployment.yaml
+                        kubectl apply -f service.yaml
+                        kubectl get deployment nginx-deployment
+                        kubectl get svc nginx-service
+                    '''
+                }
+            }
+        }
+    }
+}
+}

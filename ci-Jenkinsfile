@@ -1,0 +1,42 @@
+pipeline {
+agent any
+
+environment {
+    BASE_IMAGE     = 'nginx:alpine'
+    IMAGE_NAME     = 'my-custom-nginx:latest'
+    CONTAINER_PORT = '80'
+}
+
+stages {
+    stage('Git Clone') {
+        steps {
+            git branch: 'main',
+                url: 'https://github.com/dishalahoti16/nginx.git'
+        }
+    }
+
+    stage('Pull Docker Image') {
+        steps {
+            sh 'docker pull $BASE_IMAGE'
+        }
+    }
+
+    stage('Build Custom Nginx Image') {
+        steps {
+            writeFile file: 'Dockerfile', text: """FROM ${BASE_IMAGE}
+EXPOSE ${CONTAINER_PORT}
+CMD ["nginx", "-g", "daemon off;"]
+"""
+            sh "docker build -t ${IMAGE_NAME} ."
+        }
+    }
+
+    stage('CD Trigger') {
+        steps {
+            script {
+                build 'CD Pipeline'
+            }
+        }
+    }
+}
+}
