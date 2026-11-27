@@ -10,12 +10,22 @@ This project focuses strictly on pipeline mechanics—source control integration
 * **Containerization:** Docker (`nginx:alpine`)
 
 ## ⚙️ Pipeline Architecture & Stages
-The declarative `Jenkinsfile` automates the workflow across four structured stages:
 
-1. **Git Clone:** Connects to the GitHub repository and checks out the `main` branch into the Jenkins workspace.
-2. **Pull Nginx Image:** Fetches the official, lightweight `nginx:alpine` image directly from Docker Hub.
-3. **Run Container:** Cleans up any conflicting existing container instances, deploys the Nginx container in detached mode (`-d`) with port mapping (`8080:80`), and verifies its running status.
-4. **Generate Dockerfile:** Dynamically constructs a `Dockerfile` inside the Jenkins workspace using environment variables (`writeFile`) and validates the generated artifact via console logs.
+### CI Pipeline (ci-Jenkinsfile)
+Git Clone: Connects to the GitHub repository and checks out the main branch into the Jenkins workspace.
+
+Pull Docker Image: Fetches the official, lightweight nginx:alpine base image.
+
+Build Custom Nginx Image: Dynamically writes a Dockerfile (writeFile) exposing port 80 and running Nginx in foreground mode (nginx -g "daemon off;"), then builds the custom Docker image.
+
+CD Trigger: Triggers the downstream CD Pipeline job once the CI stages finish.
+
+### CD Pipeline (cd-Jenkinsfile)
+Generate Kubernetes Manifests: Creates deployment.yaml (nginx-deployment with 2 replicas on port 80) and service.yaml (nginx-service of type LoadBalancer exposing port 80).
+
+Authenticate to EKS: Uses Jenkins withCredentials with file credential ID kubeconfig-cred to inject KUBECONFIG securely at runtime.
+
+Deploy & Verify on Kubernetes: Runs kubectl cluster-info, applies deployment.yaml and service.yaml, and verifies rollout and service status via kubectl get deployment nginx-deployment and kubectl get svc nginx-service.
 
 ```mermaid
 flowchart LR
@@ -25,21 +35,6 @@ flowchart LR
     D -->|"4. kubectl apply<br/>kubeconfig-cred"| E["Amazon EKS Cluster<br/>2 Replicas + LoadBalancer"]
 ```
 
-# CI Pipeline (ci-Jenkinsfile)
-Git Clone: Connects to the GitHub repository and checks out the main branch into the Jenkins workspace.
-
-Pull Docker Image: Fetches the official, lightweight nginx:alpine base image.
-
-Build Custom Nginx Image: Dynamically writes a Dockerfile (writeFile) exposing port 80 and running Nginx in foreground mode (nginx -g "daemon off;"), then builds the custom Docker image.
-
-CD Trigger: Triggers the downstream CD Pipeline job once the CI stages finish.
-
-# CD Pipeline (cd-Jenkinsfile)
-Generate Kubernetes Manifests: Creates deployment.yaml (nginx-deployment with 2 replicas on port 80) and service.yaml (nginx-service of type LoadBalancer exposing port 80).
-
-Authenticate to EKS: Uses Jenkins withCredentials with file credential ID kubeconfig-cred to inject KUBECONFIG securely at runtime.
-
-Deploy & Verify on Kubernetes: Runs kubectl cluster-info, applies deployment.yaml and service.yaml, and verifies rollout and service status via kubectl get deployment nginx-deployment and kubectl get svc nginx-service.
 
 ## 🚀 Prerequisites
 * Jenkins installed and running with the **Pipeline** and **Git** plugins enabled.
